@@ -1,0 +1,40 @@
+name: demo-sample
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/create_demo.py"
+      - ".github/workflows/demo-sample.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  render-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install media tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python -m pip install --upgrade pip
+          pip install Pillow
+      - name: Generate sample image, Arabic voice and MP4
+        run: python scripts/create_demo.py
+      - name: Upload sample video and QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: animation-director-demo
+          path: demo-output/
+          if-no-files-found: error
+          retention-days: 7
